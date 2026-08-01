@@ -1,0 +1,1 @@
+console.log("This is a basic file writing example using Node.js fs module.");

@@ -1,0 +1,14 @@
+{
+  "name": "parsingform",
+  "version": "1.0.0",
+  "description": "gettingformdata",
+  "license": "ISC",
+  "author": "mayurpanchal",
+  "type": "commonjs",
+  "main": "appForm.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "nodemon appForm.js",
+    "suruvat": "node appForm.js"
+  }
+}

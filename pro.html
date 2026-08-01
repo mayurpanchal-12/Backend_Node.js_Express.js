@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wristly — Project Architecture Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #111118;
+    --bg3: #1a1a24;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.15);
+    --text: #f0f0f5;
+    --muted: #8888aa;
+    --accent: #6c63ff;
+    --accent2: #00d4aa;
+    --accent3: #ff6b6b;
+    --accent4: #ffd166;
+    --accent5: #a8edea;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  /* NAV */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,10,15,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 56px;
+    overflow-x: auto;
+  }
+
+  nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    white-space: nowrap;
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+  }
+
+  nav a:hover {
+    color: var(--text);
+    border-color: var(--border2);
+    background: var(--bg3);
+  }
+
+  nav .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    color: var(--text);
+    margin-right: 16px;
+    letter-spacing: -0.5px;
+    flex-shrink: 0;
+  }
+
+  nav .logo span { color: var(--accent); }
+
+  /* HERO */
+  .hero {
+    padding: 80px 40px 60px;
+    max-width: 900px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .hero-tag {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent2);
+    border: 1px solid rgba(0,212,170,0.3);
+    border-radius: 20px;
+    padding: 4px 14px;
+    margin-bottom: 24px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(36px, 6vw, 64px);
+    line-height: 1.05;
+    letter-spacing: -2px;
+    margin-bottom: 20px;
+  }
+
+  h1 span { color: var(--accent); }
+
+  .hero p {
+    color: var(--muted);
+    font-size: 17px;
+    max-width: 600px;
+    margin: 0 auto 40px;
+  }
+
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+  }
+
+  .pill {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid;
+  }
+
+  .pill.blue  { color: #7eb8f7; border-color: rgba(126,184,247,0.3); background: rgba(126,184,247,0.07); }
+  .pill.green { color: #6ee7b7; border-color: rgba(110,231,183,0.3); background: rgba(110,231,183,0.07); }
+  .pill.purple{ color: #c4b5fd; border-color: rgba(196,181,253,0.3); background: rgba(196,181,253,0.07); }
+  .pill.amber { color: #fcd34d; border-color: rgba(252,211,77,0.3);  background: rgba(252,211,77,0.07); }
+  .pill.coral { color: #fca5a5; border-color: rgba(252,165,165,0.3); background: rgba(252,165,165,0.07); }
+  .pill.teal  { color: #5eead4; border-color: rgba(94,234,212,0.3);  background: rgba(94,234,212,0.07); }
+
+  /* SECTIONS */
+  section {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 60px 40px;
+    border-top: 1px solid var(--border);
+  }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 28px;
+    letter-spacing: -0.5px;
+    margin-bottom: 8px;
+  }
+
+  .section-desc {
+    color: var(--muted);
+    margin-bottom: 36px;
+    max-width: 620px;
+  }
+
+  /* CARDS */
+  .card-grid {
+    display: grid;
+    gap: 16px;
+  }
+
+  .card-grid.cols2 { grid-template-columns: 1fr 1fr; }
+  .card-grid.cols3 { grid-template-columns: 1fr 1fr 1fr; }
+
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .card:hover {
+    border-color: var(--border2);
+    transform: translateY(-2px);
+  }
+
+  .card-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    margin-bottom: 14px;
+  }
+
+  .card h3 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    margin-bottom: 6px;
+  }
+
+  .card p { color: var(--muted); font-size: 14px; line-height: 1.6; }
+
+  .card .tag {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    margin-top: 12px;
+  }
+
+  /* FLOW DIAGRAM */
+  .flow {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .flow-item {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+
+  .flow-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 48px;
+    flex-shrink: 0;
+  }
+
+  .flow-dot {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  .flow-line {
+    width: 2px;
+    flex: 1;
+    min-height: 28px;
+    background: var(--border);
+    margin: 4px 0;
+  }
+
+  .flow-content {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 28px;
+    flex: 1;
+  }
+
+  .flow-content h3 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+
+  .flow-content p { color: var(--muted); font-size: 14px; }
+  .flow-content .days {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    margin-top: 8px;
+  }
+
+  /* ARCH DIAGRAM */
+  .arch {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+  }
+
+  .arch-row {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 16px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .arch-box {
+    border-radius: 10px;
+    padding: 14px 20px;
+    text-align: center;
+    border: 1px solid;
+    min-width: 130px;
+  }
+
+  .arch-box .ab-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    margin-bottom: 3px;
+  }
+
+  .arch-box .ab-sub {
+    font-size: 11px;
+    opacity: 0.7;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .arch-arrow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    color: var(--muted);
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .arch-arrow svg { opacity: 0.4; }
+
+  .ab-blue   { background: rgba(126,184,247,0.08); border-color: rgba(126,184,247,0.25); color: #7eb8f7; }
+  .ab-teal   { background: rgba(94,234,212,0.08);  border-color: rgba(94,234,212,0.25);  color: #5eead4; }
+  .ab-purple { background: rgba(196,181,253,0.08); border-color: rgba(196,181,253,0.25); color: #c4b5fd; }
+  .ab-amber  { background: rgba(252,211,77,0.08);  border-color: rgba(252,211,77,0.25);  color: #fcd34d; }
+  .ab-green  { background: rgba(110,231,183,0.08); border-color: rgba(110,231,183,0.25); color: #6ee7b7; }
+  .ab-coral  { background: rgba(252,165,165,0.08); border-color: rgba(252,165,165,0.25); color: #fca5a5; }
+  .ab-gray   { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.1);  color: #aaaacc; }
+
+  /* TABLE */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  th {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: left;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .badge {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 500;
+  }
+
+  .badge.high   { background: rgba(110,231,183,0.15); color: #6ee7b7; }
+  .badge.rare   { background: rgba(252,211,77,0.15);  color: #fcd34d; }
+  .badge.hot    { background: rgba(252,165,165,0.15); color: #fca5a5; }
+
+  /* TIMELINE */
+  .timeline {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+  }
+
+  .tl-item {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 16px;
+    text-align: center;
+  }
+
+  .tl-month {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .tl-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    margin-bottom: 6px;
+    line-height: 1.3;
+  }
+
+  .tl-desc {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* SALARY BOX */
+  .salary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .salary-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px 24px;
+    text-align: center;
+  }
+
+  .salary-card .role {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+
+  .salary-card .amount {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 28px;
+    letter-spacing: -1px;
+    margin-bottom: 6px;
+  }
+
+  .salary-card .note {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 48px 40px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 13px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  @media (max-width: 700px) {
+    .card-grid.cols2, .card-grid.cols3 { grid-template-columns: 1fr; }
+    .timeline { grid-template-columns: 1fr 1fr; }
+    .salary-grid { grid-template-columns: 1fr; }
+    section { padding: 40px 20px; }
+    nav { padding: 0 20px; }
+    .hero { padding: 50px 20px 40px; }
+    .arch-row { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="logo">Wrist<span>ly</span></span>
+  <a href="#overview">Overview</a>
+  <a href="#architecture">Architecture</a>
+  <a href="#typescript">TypeScript</a>
+  <a href="#python">Python + AI</a>
+  <a href="#timeline">Timeline</a>
+  <a href="#market">Market</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">Portfolio Project Guide</div>
+  <h1>The <span>Wristly</span> Project</h1>
+  <p>A complete ecommerce platform built with MERN + TypeScript + Python microservices + AI — everything you need to explain it in any interview.</p>
+  <div class="pill-row">
+    <span class="pill blue">React + TypeScript</span>
+    <span class="pill teal">Node + Express</span>
+    <span class="pill purple">MongoDB</span>
+    <span class="pill amber">FastAPI + Python</span>
+    <span class="pill coral">OpenAI + LangChain</span>
+    <span class="pill green">Scikit-learn</span>
+  </div>
+</div>
+
+<!-- SECTION 1: OVERVIEW -->
+<section id="overview">
+  <div class="section-label">01 — What is Wristly</div>
+  <h2>A watch ecom store — but much more</h2>
+  <p class="section-desc">Wristly is not a basic CRUD app. It's a production-grade platform with AI features, a Python microservice layer, and real system design thinking baked in.</p>
+
+  <div class="card-grid cols3">
+    <div class="card">
+      <div class="card-icon" style="background:rgba(126,184,247,0.12)">🛒</div>
+      <h3>Core ecom features</h3>
+      <p>Product listings, cart, checkout, orders, user auth, admin dashboard — full end-to-end shopping experience.</p>
+      <span class="tag" style="background:rgba(126,184,247,0.1);color:#7eb8f7">MERN Stack</span>
+    </div>
+    <div class="card">
+      <div class="card-icon" style="background:rgba(196,181,253,0.12)">🤖</div>
+      <h3>AI-powered features</h3>
+      <p>AI shopping chatbot, semantic search, product description generator, review summarizer — real LLM integration.</p>
+      <span class="tag" style="background:rgba(196,181,253,0.1);color:#c4b5fd">OpenAI + LangChain</span>
+    </div>
+    <div class="card">
+      <div class="card-icon" style="background:rgba(110,231,183,0.12)">📊</div>
+      <h3>Python microservice</h3>
+      <p>Separate FastAPI service handles recommendations (Scikit-learn) and analytics reports (Pandas). Node calls it via HTTP.</p>
+      <span class="tag" style="background:rgba(110,231,183,0.1);color:#6ee7b7">FastAPI + Python</span>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 2: ARCHITECTURE -->
+<section id="architecture">
+  <div class="section-label">02 — System Architecture</div>
+  <h2>How everything connects</h2>
+  <p class="section-desc">Three separate services working together. Each does what it's best at. This is exactly how real companies like Shopify and Amazon structure their backends.</p>
+
+  <div class="arch">
+    <!-- Frontend -->
+    <div class="arch-row">
+      <div class="arch-box ab-blue" style="min-width:320px">
+        <div class="ab-title">React + TypeScript Frontend</div>
+        <div class="ab-sub">Product pages · Cart · Auth · Admin dashboard</div>
+      </div>
+    </div>
+
+    <div class="arch-row">
+      <div class="arch-arrow">
+        <svg width="2" height="28"><line x1="1" y1="0" x2="1" y2="28" stroke="#555" stroke-width="2" stroke-dasharray="4 3"/></svg>
+        <span>HTTP calls</span>
+      </div>
+    </div>
+
+    <!-- Node -->
+    <div class="arch-row">
+      <div class="arch-box ab-teal" style="min-width:320px">
+        <div class="ab-title">Node.js + Express + TypeScript</div>
+        <div class="ab-sub">Auth · Products · Orders · Cart API</div>
+      </div>
+    </div>
+
+    <div class="arch-row" style="gap:40px">
+      <div class="arch-arrow">
+        <svg width="2" height="24"><line x1="1" y1="0" x2="1" y2="24" stroke="#555" stroke-width="2" stroke-dasharray="4 3"/></svg>
+        <span>reads/writes</span>
+      </div>
+      <div style="width:80px"></div>
+      <div class="arch-arrow">
+        <svg width="2" height="24"><line x1="1" y1="0" x2="1" y2="24" stroke="#555" stroke-width="2" stroke-dasharray="4 3"/></svg>
+        <span>HTTP call</span>
+      </div>
+    </div>
+
+    <div class="arch-row" style="gap:40px;align-items:flex-start">
+      <!-- MongoDB -->
+      <div class="arch-box ab-green">
+        <div class="ab-title">MongoDB</div>
+        <div class="ab-sub">Products · Orders · Users</div>
+      </div>
+
+      <div style="width:80px;height:10px"></div>
+
+      <!-- FastAPI -->
+      <div class="arch-box ab-amber" style="min-width:200px">
+        <div class="ab-title">FastAPI — Python</div>
+        <div class="ab-sub">Microservice layer</div>
+      </div>
+    </div>
+
+    <div class="arch-row" style="gap:40px;margin-top:16px">
+      <div style="width:150px"></div>
+      <div class="arch-arrow" style="flex-direction:row;gap:12px">
+        <div class="arch-arrow">
+          <svg width="2" height="24"><line x1="1" y1="0" x2="1" y2="24" stroke="#555" stroke-width="2" stroke-dasharray="4 3"/></svg>
+        </div>
+        <div class="arch-arrow">
+          <svg width="2" height="24"><line x1="1" y1="0" x2="1" y2="24" stroke="#555" stroke-width="2" stroke-dasharray="4 3"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="arch-row" style="gap:16px;margin-top:8px">
+      <div class="arch-box ab-purple">
+        <div class="ab-title">Scikit-learn</div>
+        <div class="ab-sub">Recommendations engine</div>
+      </div>
+      <div class="arch-box ab-coral">
+        <div class="ab-title">Pandas</div>
+        <div class="ab-sub">Sales analytics reports</div>
+      </div>
+      <div class="arch-box" style="background:rgba(252,165,165,0.08);border-color:rgba(252,165,165,0.2);color:#fca5a5">
+        <div class="ab-title">OpenAI + LangChain</div>
+        <div class="ab-sub">Chatbot · Smart search</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:20px;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px 24px;">
+    <p style="font-size:14px;color:var(--muted)"><span style="color:var(--accent2);font-family:'DM Mono',monospace;font-size:12px">INTERVIEW ANSWER: </span> "I built Wristly as a microservices architecture. The main API is Node + Express + TypeScript handling all core ecom operations. The Python FastAPI service is a separate process that Node calls via HTTP when it needs ML features like recommendations or analytics. This way the main API stays fast — heavy Python computation doesn't block user requests."</p>
+  </div>
+</section>
+
+<!-- SECTION 3: TYPESCRIPT -->
+<section id="typescript">
+  <div class="section-label">03 — TypeScript Learning Plan</div>
+  <h2>From JS to fully typed in 20 days</h2>
+  <p class="section-desc">Since you already know JavaScript deeply, TypeScript is a layer on top — not a new language. Here's the exact sequence mapped to Wristly's actual needs.</p>
+
+  <div class="flow">
+    <div class="flow-item">
+      <div class="flow-left">
+        <div class="flow-dot" style="background:rgba(126,184,247,0.15);color:#7eb8f7;border:1px solid rgba(126,184,247,0.3)">D1</div>
+        <div class="flow-line"></div>
+      </div>
+      <div class="flow-content">
+        <h3>Days 1–2 — Core type system</h3>
+        <p>string, number, boolean, arrays, union types (A | B), type aliases, type inference. Why: typing Product price, name, quantity, status fields.</p>
+        <div class="days" style="color:#7eb8f7">Wristly use: type ProductStatus = 'in-stock' | 'out-of-stock' | 'discontinued'</div>
+      </div>
+    </div>
+    <div class="flow-item">
+      <div class="flow-left">
+        <div class="flow-dot" style="background:rgba(196,181,253,0.15);color:#c4b5fd;border:1px solid rgba(196,181,253,0.3)">D3</div>
+        <div class="flow-line"></div>
+      </div>
+      <div class="flow-content">
+        <h3>Days 3–4 — Interfaces & object shapes</h3>
+        <p>interface Product, Cart, Order, User. Optional props (?), readonly, extending interfaces, intersection types.</p>
+        <div class="days" style="color:#c4b5fd">Wristly use: interface Product extends BaseEntity — every ecom entity needs a strict shape</div>
+      </div>
+    </div>
+    <div class="flow-item">
+      <div class="flow-left">
+        <div class="flow-dot" style="background:rgba(94,234,212,0.15);color:#5eead4;border:1px solid rgba(94,234,212,0.3)">D5</div>
+        <div class="flow-line"></div>
+      </div>
+      <div class="flow-content">
+        <h3>Days 5–6 — Typed functions & async</h3>
+        <p>Function signatures, Promise&lt;T&gt;, typed API responses, error types. Every API call in Wristly goes through this.</p>
+        <div class="days" style="color:#5eead4">Wristly use: async function fetchProducts(): Promise&lt;Product[]&gt;</div>
+      </div>
+    </div>
+    <div class="flow-item">
+      <div class="flow-left">
+        <div class="flow-dot" style="background:rgba(252,211,77,0.15);color:#fcd34d;border:1px solid rgba(252,211,77,0.3)">D7</div>
+        <div class="flow-line"></div>
+      </div>
+      <div class="flow-content">
+        <h3>Days 7–8 — Enums & literal types</h3>
+        <p>enum OrderStatus, PaymentMethod, ProductCategory. Ecom has tons of fixed states — pending, shipped, cancelled, refunded.</p>
+        <div class="days" style="color:#fcd34d">Wristly use: enum OrderStatus — eliminates string typo bugs entirely</div>
+      </div>
+    </div>
+    <div class="flow-item">
+      <div class="flow-left">
+        <div class="flow-dot" style="background:rgba(252,165,165,0.15);color:#fca5a5;border:1px solid rgba(252,165,165,0.3)">D9</div>
+        <div class="flow-line"></div>
+      </div>
+      <div class="flow-content">
+        <h3>Days 9–11 — Generics & utility types</h3>
+        <p>ApiResponse&lt;T&gt;, Partial&lt;Product&gt;, Pick, Omit, Record. Used constantly in real projects.</p>
+        <div class="days" style="color:#fca5a5">Wristly use: ApiResponse&lt;Order[]&gt; — one wrapper type for all API responses</div>
+      </div>
+    </div>
+    <div class="flow-item">
+      <div class="flow-left">
+        <div class="flow-dot" style="background:rgba(110,231,183,0.15);color:#6ee7b7;border:1px solid rgba(110,231,183,0.3)">D12</div>
+      </div>
+      <div class="flow-content">
+        <h3>Days 12–14 — tsconfig & migration</h3>
+        <p>strict mode, noImplicitAny, converting .js files to .ts gradually. This IS the actual Wristly migration work.</p>
+        <div class="days" style="color:#6ee7b7">Wristly use: enable strict:true, convert all files, fix every any type</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 4: PYTHON + AI -->
+<section id="python">
+  <div class="section-label">04 — Python + AI Features</div>
+  <h2>Why Python alongside Node.js</h2>
+  <p class="section-desc">Python doesn't replace Node — it sits alongside as a specialist. Node handles real-time user requests fast. Python handles heavy ML computation separately.</p>
+
+  <div class="card-grid cols2" style="margin-bottom:24px">
+    <div class="card">
+      <div class="card-icon" style="background:rgba(196,181,253,0.12)">🎯</div>
+      <h3>Recommendations (Scikit-learn)</h3>
+      <p>User views a watch → Node calls FastAPI → Scikit-learn runs collaborative filtering on order history → returns 5 similar watches → Node sends to React.</p>
+      <span class="tag" style="background:rgba(196,181,253,0.1);color:#c4b5fd">GET /recommend?product_id=123</span>
+    </div>
+    <div class="card">
+      <div class="card-icon" style="background:rgba(252,211,77,0.12)">📈</div>
+      <h3>Analytics reports (Pandas)</h3>
+      <p>Admin opens dashboard → React calls Node → Node calls FastAPI → Pandas reads orders from MongoDB → crunches revenue, top products, trends → returns as JSON.</p>
+      <span class="tag" style="background:rgba(252,211,77,0.1);color:#fcd34d">GET /reports/sales?month=march</span>
+    </div>
+    <div class="card">
+      <div class="card-icon" style="background:rgba(252,165,165,0.12)">💬</div>
+      <h3>AI shopping chatbot (OpenAI)</h3>
+      <p>User types "find me a formal watch under 3k with leather strap" → LangChain processes intent → queries MongoDB → returns filtered products conversationally.</p>
+      <span class="tag" style="background:rgba(252,165,165,0.1);color:#fca5a5">OpenAI API + LangChain</span>
+    </div>
+    <div class="card">
+      <div class="card-icon" style="background:rgba(94,234,212,0.12)">🔍</div>
+      <h3>Smart search (Embeddings)</h3>
+      <p>Products converted to vector embeddings via OpenAI. "Casual summer watch" finds semantically similar products even without keyword match. Stored in Pinecone.</p>
+      <span class="tag" style="background:rgba(94,234,212,0.1);color:#5eead4">Vector DB + Embeddings</span>
+    </div>
+  </div>
+
+  <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px 24px;">
+    <p style="font-size:14px;color:var(--muted)"><span style="color:var(--accent2);font-family:'DM Mono',monospace;font-size:12px">INTERVIEW ANSWER: </span> "I chose Python for ML features because Scikit-learn and Pandas are 15 years mature — the same recommendation logic in Node would require writing the math manually or using a much smaller library. The FastAPI microservice takes HTTP requests from Node, runs the ML model, and returns JSON. It's the same pattern companies like Uber and Netflix use to mix services."</p>
+  </div>
+</section>
+
+<!-- SECTION 5: TIMELINE -->
+<section id="timeline">
+  <div class="section-label">05 — Build Timeline</div>
+  <h2>6 weeks at 6–7 hrs/day</h2>
+  <p class="section-desc">With AI assistance (Claude / Copilot) handling boilerplate and debugging, this compresses from 5 months at 2 hrs/day to ~6 weeks intensive.</p>
+
+  <div class="timeline" style="margin-bottom:24px">
+    <div class="tl-item" style="border-color:rgba(126,184,247,0.25)">
+      <div class="tl-month">Week 1–2</div>
+      <div class="tl-title" style="color:#7eb8f7">TypeScript</div>
+      <div class="tl-desc">Convert Wristly JS to TS. All interfaces, types, enums defined.</div>
+    </div>
+    <div class="tl-item" style="border-color:rgba(94,234,212,0.25)">
+      <div class="tl-month">Week 2–3</div>
+      <div class="tl-title" style="color:#5eead4">Node Backend</div>
+      <div class="tl-desc">Express API, MongoDB, JWT auth, all endpoints typed.</div>
+    </div>
+    <div class="tl-item" style="border-color:rgba(196,181,253,0.25)">
+      <div class="tl-month">Week 3–4</div>
+      <div class="tl-title" style="color:#c4b5fd">Python Service</div>
+      <div class="tl-desc">FastAPI live, Scikit recommendations, Pandas reports working.</div>
+    </div>
+    <div class="tl-item" style="border-color:rgba(252,211,77,0.25)">
+      <div class="tl-month">Week 4–5</div>
+      <div class="tl-title" style="color:#fcd34d">AI Features</div>
+      <div class="tl-desc">Chatbot live, smart search with embeddings, product descriptions.</div>
+    </div>
+    <div class="tl-item" style="border-color:rgba(252,165,165,0.25)">
+      <div class="tl-month">Week 5–6</div>
+      <div class="tl-title" style="color:#fca5a5">Polish + Deploy</div>
+      <div class="tl-desc">System design applied, deployed live, documented, portfolio ready.</div>
+    </div>
+  </div>
+
+  <div class="card-grid cols3">
+    <div class="card" style="text-align:center">
+      <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:36px;color:#7eb8f7;letter-spacing:-1px">2 hrs</div>
+      <div style="color:var(--muted);font-size:13px;margin-top:4px">per day → 4–5 months</div>
+    </div>
+    <div class="card" style="text-align:center;border-color:rgba(110,231,183,0.3)">
+      <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:36px;color:#6ee7b7;letter-spacing:-1px">6–7 hrs</div>
+      <div style="color:var(--muted);font-size:13px;margin-top:4px">per day → 40–45 days</div>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:36px;color:#fcd34d;letter-spacing:-1px">+AI</div>
+      <div style="color:var(--muted);font-size:13px;margin-top:4px">assistance → 35–40 days</div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 6: MARKET -->
+<section id="market">
+  <div class="section-label">06 — 2026 Market Position</div>
+  <h2>Where this stands in the job market</h2>
+  <p class="section-desc">Each part of the stack is individually in demand. The combination is what makes this profile rare.</p>
+
+  <table style="margin-bottom:32px">
+    <thead>
+      <tr>
+        <th>Skill</th>
+        <th>Market demand</th>
+        <th>Your advantage</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>MERN Stack</strong></td>
+        <td><span class="badge high">Very high</span></td>
+        <td style="color:var(--muted);font-size:13px">65% of JS full-stack jobs — solid foundation</td>
+      </tr>
+      <tr>
+        <td><strong>TypeScript</strong></td>
+        <td><span class="badge high">Mandatory</span></td>
+        <td style="color:var(--muted);font-size:13px">Almost every MERN job requires it now in 2026</td>
+      </tr>
+      <tr>
+        <td><strong>System Design</strong></td>
+        <td><span class="badge high">Senior signal</span></td>
+        <td style="color:var(--muted);font-size:13px">Separates mid from senior — most freshers have zero</td>
+      </tr>
+      <tr>
+        <td><strong>Python + FastAPI</strong></td>
+        <td><span class="badge rare">Rare combo</span></td>
+        <td style="color:var(--muted);font-size:13px">Most MERN devs don't have this — strong differentiator</td>
+      </tr>
+      <tr>
+        <td><strong>AI + LLM integration</strong></td>
+        <td><span class="badge hot">Hottest in 2026</span></td>
+        <td style="color:var(--muted);font-size:13px">AI startups paying 30–40% premium for this experience</td>
+      </tr>
+      <tr>
+        <td><strong>Scikit-learn + Pandas</strong></td>
+        <td><span class="badge rare">Bonus</span></td>
+        <td style="color:var(--muted);font-size:13px">Not expected — makes the project genuinely unique</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="salary-grid">
+    <div class="salary-card">
+      <div class="role">Early startup</div>
+      <div class="amount" style="color:#7eb8f7">5–8 LPA</div>
+      <div class="note">MERN + TS basics</div>
+    </div>
+    <div class="salary-card" style="border-color:rgba(110,231,183,0.25)">
+      <div class="role">Mid product company</div>
+      <div class="amount" style="color:#6ee7b7">10–15 LPA</div>
+      <div class="note">Full stack + system design</div>
+    </div>
+    <div class="salary-card" style="border-color:rgba(252,165,165,0.25)">
+      <div class="role">AI-focused startup</div>
+      <div class="amount" style="color:#fca5a5">12–18 LPA</div>
+      <div class="note">Full stack + AI integration</div>
+    </div>
+  </div>
+
+  <div style="margin-top:24px;background:linear-gradient(135deg,rgba(108,99,255,0.1),rgba(0,212,170,0.08));border:1px solid rgba(108,99,255,0.25);border-radius:14px;padding:28px 28px;">
+    <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--accent2);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px">Bottom line</div>
+    <p style="font-size:16px;font-family:'Syne',sans-serif;font-weight:600;line-height:1.5">MERN + TypeScript + Python + AI on a single live ecom project puts you in the <span style="color:var(--accent)">top 5% of fresher profiles</span> in India in 2026. The project opens the door. Interview confidence closes the deal.</p>
+  </div>
+</section>
+
+<footer>
+  Wristly Project Guide · Built for interview prep · MERN + TS + Python + AI
+</footer>
+
+</body>
+</html>
