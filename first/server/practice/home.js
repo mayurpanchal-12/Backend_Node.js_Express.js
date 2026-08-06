@@ -1,0 +1,34 @@
+
+let home = ( resp)=>{
+  resp.setHeader("Content-Type" , "text/html");
+        resp.write(`
+          
+            <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Form</title>
+</head>
+<body>
+
+    <h2>User Form</h2>
+
+    <form action="/submit" method="POST">
+        <label for="name">Name:</label><br>
+        <input type="text" id="name" name="name"><br><br>
+
+        <label for="age">Age:</label><br>
+        <input type="number" id="age" name="age"><br><br>
+
+        <button type="submit">Submit</button>
+    </form>
+
+</body>
+</html>
+          
+          `);
+      return    resp.end();
+};
+
+module.exports = home

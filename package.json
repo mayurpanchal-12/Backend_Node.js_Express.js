@@ -1,5 +1,30 @@
 {
   "dependencies": {
-    "express": "^5.2.1"
+    "express": "^5.2.1",
+    "node": "^26.7.0"
+  },
+  "name": "node",
+  "version": "1.0.0",
+  "description": "",
+  "main": "first.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "nodemon app.js"
+    
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mayurpanchal-12/Backend_Node.js_Express.js.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/mayurpanchal-12/Backend_Node.js_Express.js/issues"
+  },
+  "homepage": "https://github.com/mayurpanchal-12/Backend_Node.js_Express.js#readme",
+  "devDependencies": {
+    "nodemon": "^3.1.14"
   }
 }
