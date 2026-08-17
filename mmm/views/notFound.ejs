@@ -1,0 +1,112 @@
+```ejs
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student App</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            min-height: 100vh;
+            padding: 40px;
+            color: #222;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        nav {
+            background: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 60px;
+            display: flex;
+            justify-content: space-between;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        nav strong {
+            font-size: 18px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #333;
+            font-weight: bold;
+            margin-left: 20px;
+        }
+
+        nav a:hover {
+            color: #007bff;
+        }
+
+        .message-box {
+            background: white;
+            max-width: 600px;
+            margin: auto;
+            padding: 50px;
+            text-align: center;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .message-box h2 {
+            margin-bottom: 25px;
+            font-size: 28px;
+        }
+
+        .back-link {
+            display: inline-block;
+            text-decoration: none;
+            background: #007bff;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .back-link:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <nav>
+            <strong>🎓 Student App</strong>
+
+            <div>
+                <a href="/">Home</a>
+                <a href="/add">Add Student</a>
+            </div>
+        </nav>
+
+        <div class="message-box">
+
+            <h2><%= message %></h2>
+
+            <a class="back-link" href="/list">
+                ← Back to all students
+            </a>
+
+        </div>
+
+    </div>
+
+</body>
+</html>
+```
